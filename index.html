@@ -1,0 +1,1252 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<title>Insomnia On-Site Survey</title>
+<style>
+  :root {
+    --primary: #6C5CE7;
+    --primary-light: #A29BFE;
+    --primary-dark: #5A4BD1;
+    --accent: #00CEC9;
+    --danger: #FF6B6B;
+    --warning: #FECA57;
+    --bg: #0F0F1A;
+    --bg-card: #1A1A2E;
+    --bg-input: #16213E;
+    --text: #EAEAEA;
+    --text-muted: #8B8BA3;
+    --border: #2D2D44;
+    --radius: 14px;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Roboto, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  /* ===== Header ===== */
+  .header {
+    position: sticky; top: 0; z-index: 100;
+    background: rgba(15,15,26,0.92);
+    backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px);
+    border-bottom: 1px solid var(--border);
+    padding: 12px 16px;
+    display: flex; align-items: center; justify-content: space-between;
+  }
+  .header h1 {
+    font-size: 18px; font-weight: 700;
+    background: linear-gradient(135deg, var(--primary-light), var(--accent));
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+  }
+  .header .badge {
+    background: var(--primary); color: #fff;
+    font-size: 11px; font-weight: 600;
+    padding: 3px 10px; border-radius: 20px;
+  }
+
+  /* ===== Tabs ===== */
+  .tabs {
+    display: flex; gap: 0;
+    background: var(--bg-card);
+    border-bottom: 1px solid var(--border);
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+  .tab {
+    flex: 1; min-width: 0;
+    padding: 13px 8px; text-align: center;
+    font-size: 13px; font-weight: 500;
+    color: var(--text-muted);
+    border-bottom: 2.5px solid transparent;
+    cursor: pointer; transition: all 0.2s;
+    white-space: nowrap;
+  }
+  .tab.active {
+    color: var(--primary-light);
+    border-bottom-color: var(--primary);
+    background: rgba(108,92,231,0.08);
+  }
+  .tab .tab-icon { font-size: 18px; display: block; margin-bottom: 2px; }
+
+  /* ===== Content ===== */
+  .content { padding: 16px; padding-bottom: 100px; }
+
+  .section-title {
+    font-size: 15px; font-weight: 700;
+    color: var(--primary-light);
+    margin: 20px 0 10px 0;
+    display: flex; align-items: center; gap: 6px;
+  }
+  .section-title:first-child { margin-top: 4px; }
+
+  /* ===== Card ===== */
+  .card {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 16px;
+    margin-bottom: 12px;
+  }
+  .card-header {
+    display: flex; align-items: center; justify-content: space-between;
+    margin-bottom: 12px;
+  }
+  .card-header h3 { font-size: 15px; font-weight: 600; }
+  .card-header .card-actions { display: flex; gap: 8px; }
+  .card-badge {
+    font-size: 11px; padding: 2px 8px;
+    border-radius: 8px; font-weight: 500;
+  }
+
+  /* ===== Form ===== */
+  .form-group { margin-bottom: 14px; }
+  .form-group:last-child { margin-bottom: 0; }
+  .form-label {
+    font-size: 13px; font-weight: 600;
+    color: var(--text-muted);
+    margin-bottom: 6px; display: block;
+  }
+  .form-label .required { color: var(--danger); margin-left: 2px; }
+
+  input[type="text"], input[type="number"], textarea, select {
+    width: 100%; padding: 11px 14px;
+    background: var(--bg-input);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    color: var(--text);
+    font-size: 15px;
+    outline: none; transition: border 0.2s;
+    -webkit-appearance: none;
+  }
+  input:focus, textarea:focus, select:focus {
+    border-color: var(--primary);
+    box-shadow: 0 0 0 3px rgba(108,92,231,0.15);
+  }
+  textarea { resize: vertical; min-height: 80px; line-height: 1.5; }
+  select { cursor: pointer; }
+
+  /* ===== Rating ===== */
+  .rating-group {
+    display: flex; gap: 6px; flex-wrap: wrap;
+  }
+  .rating-btn {
+    padding: 8px 16px;
+    background: var(--bg-input);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    color: var(--text-muted);
+    font-size: 13px; font-weight: 500;
+    cursor: pointer; transition: all 0.2s;
+  }
+  .rating-btn.active {
+    background: var(--primary);
+    border-color: var(--primary);
+    color: #fff;
+  }
+  .rating-btn.high.active { background: #FF6B6B; border-color: #FF6B6B; }
+  .rating-btn.mid.active { background: #FECA57; border-color: #FECA57; color: #333; }
+  .rating-btn.low.active { background: #00CEC9; border-color: #00CEC9; }
+
+  /* ===== Photo upload ===== */
+  .photo-area {
+    display: flex; gap: 8px; flex-wrap: wrap;
+  }
+  .photo-add {
+    width: 80px; height: 80px;
+    border: 2px dashed var(--border);
+    border-radius: 10px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 28px; color: var(--text-muted);
+    cursor: pointer; transition: all 0.2s;
+    flex-shrink: 0;
+  }
+  .photo-add:active { background: rgba(108,92,231,0.1); border-color: var(--primary); }
+  .photo-thumb {
+    width: 80px; height: 80px;
+    border-radius: 10px; object-fit: cover;
+    border: 1px solid var(--border);
+    position: relative;
+  }
+  .photo-wrapper {
+    position: relative; width: 80px; height: 80px; flex-shrink: 0;
+  }
+  .photo-wrapper .remove-photo {
+    position: absolute; top: -6px; right: -6px;
+    width: 22px; height: 22px;
+    background: var(--danger); color: #fff;
+    border: none; border-radius: 50%;
+    font-size: 14px; line-height: 20px;
+    cursor: pointer; z-index: 2;
+    display: flex; align-items: center; justify-content: center;
+  }
+
+  /* ===== Buttons ===== */
+  .btn {
+    display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+    padding: 12px 20px;
+    border: none; border-radius: 12px;
+    font-size: 14px; font-weight: 600;
+    cursor: pointer; transition: all 0.2s;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .btn-primary {
+    background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+    color: #fff; width: 100%;
+  }
+  .btn-primary:active { transform: scale(0.98); opacity: 0.9; }
+  .btn-outline {
+    background: transparent;
+    border: 1.5px solid var(--border);
+    color: var(--text-muted);
+  }
+  .btn-danger {
+    background: rgba(255,107,107,0.15);
+    color: var(--danger);
+    border: 1px solid rgba(255,107,107,0.3);
+  }
+  .btn-accent {
+    background: linear-gradient(135deg, var(--accent), #00B894);
+    color: #fff; width: 100%;
+  }
+  .btn-sm { padding: 8px 14px; font-size: 13px; border-radius: 10px; }
+
+  /* ===== Booth list ===== */
+  .booth-item {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 14px 16px;
+    margin-bottom: 10px;
+    display: flex; align-items: center; justify-content: space-between;
+    cursor: pointer; transition: all 0.2s;
+  }
+  .booth-item:active { background: rgba(108,92,231,0.08); }
+  .booth-item .booth-info h4 { font-size: 15px; font-weight: 600; }
+  .booth-item .booth-info p { font-size: 12px; color: var(--text-muted); margin-top: 2px; }
+  .booth-item .arrow { color: var(--text-muted); font-size: 18px; }
+  .booth-item .traffic-dot {
+    width: 10px; height: 10px;
+    border-radius: 50%; margin-right: 8px; flex-shrink: 0;
+  }
+  .traffic-high { background: #FF6B6B; }
+  .traffic-mid { background: #FECA57; }
+  .traffic-low { background: #00CEC9; }
+
+  /* ===== Empty state ===== */
+  .empty-state {
+    text-align: center; padding: 50px 20px;
+    color: var(--text-muted);
+  }
+  .empty-state .icon { font-size: 48px; margin-bottom: 12px; }
+  .empty-state p { font-size: 14px; line-height: 1.6; }
+
+  /* ===== Bottom bar ===== */
+  .bottom-bar {
+    position: fixed; bottom: 0; left: 0; right: 0;
+    background: rgba(15,15,26,0.95);
+    backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px);
+    border-top: 1px solid var(--border);
+    padding: 12px 16px;
+    padding-bottom: max(12px, env(safe-area-inset-bottom));
+    z-index: 100;
+  }
+
+  /* ===== Toast ===== */
+  .toast {
+    position: fixed; top: 70px; left: 50%; transform: translateX(-50%);
+    background: var(--primary);
+    color: #fff; padding: 10px 24px;
+    border-radius: 12px; font-size: 14px; font-weight: 500;
+    z-index: 999; opacity: 0;
+    transition: opacity 0.3s;
+    pointer-events: none;
+    box-shadow: 0 4px 20px rgba(108,92,231,0.4);
+  }
+  .toast.show { opacity: 1; }
+
+  /* ===== Modal ===== */
+  .modal-overlay {
+    display: none;
+    position: fixed; inset: 0;
+    background: rgba(0,0,0,0.6);
+    z-index: 200;
+    align-items: flex-end; justify-content: center;
+  }
+  .modal-overlay.show { display: flex; }
+  .modal {
+    background: var(--bg-card);
+    border-radius: 20px 20px 0 0;
+    width: 100%; max-width: 500px;
+    max-height: 85vh; overflow-y: auto;
+    padding: 20px 16px;
+    padding-bottom: max(20px, env(safe-area-inset-bottom));
+    animation: slideUp 0.3s ease;
+  }
+  @keyframes slideUp { from { transform: translateY(100%); } to { transform: translateY(0); } }
+  .modal-handle {
+    width: 36px; height: 4px;
+    background: var(--border);
+    border-radius: 2px;
+    margin: 0 auto 16px auto;
+  }
+
+  /* ===== Score display ===== */
+  .score-row {
+    display: flex; align-items: center; gap: 8px;
+    margin-bottom: 8px;
+  }
+  .score-label { font-size: 13px; color: var(--text-muted); min-width: 60px; }
+  .score-bar {
+    flex: 1; height: 6px;
+    background: var(--bg-input);
+    border-radius: 3px; overflow: hidden;
+  }
+  .score-bar-fill {
+    height: 100%; border-radius: 3px;
+    background: linear-gradient(90deg, var(--primary), var(--accent));
+    transition: width 0.5s ease;
+  }
+  .score-value { font-size: 13px; font-weight: 600; min-width: 30px; text-align: right; }
+
+  /* ===== Summary stats ===== */
+  .stats-grid {
+    display: grid; grid-template-columns: 1fr 1fr;
+    gap: 10px; margin-bottom: 16px;
+  }
+  .stat-card {
+    background: var(--bg-input);
+    border-radius: 12px;
+    padding: 14px;
+    text-align: center;
+  }
+  .stat-card .stat-num {
+    font-size: 28px; font-weight: 700;
+    background: linear-gradient(135deg, var(--primary-light), var(--accent));
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+  }
+  .stat-card .stat-label { font-size: 12px; color: var(--text-muted); margin-top: 2px; }
+
+  /* ===== Recorder info ===== */
+  .recorder-bar {
+    display: flex; gap: 8px; margin-bottom: 16px;
+  }
+  .recorder-bar input { flex: 1; }
+
+  /* ===== Tab panel ===== */
+  .tab-panel { display: none; }
+  .tab-panel.active { display: block; }
+
+  /* Utilities */
+  .mt-12 { margin-top: 12px; }
+  .mt-8 { margin-top: 8px; }
+  .mb-12 { margin-bottom: 12px; }
+  .flex-between { display: flex; justify-content: space-between; align-items: center; }
+  .text-sm { font-size: 13px; }
+  .text-muted { color: var(--text-muted); }
+  .gap-8 { display: flex; gap: 8px; }
+</style>
+</head>
+<body>
+
+<!-- Toast -->
+<div class="toast" id="toast"></div>
+
+<!-- Header -->
+<div class="header">
+  <h1>🎮 Insomnia Field Survey</h1>
+  <span class="badge" id="totalCount">0 entries</span>
+</div>
+
+<!-- Tabs -->
+<div class="tabs">
+  <div class="tab active" data-tab="booths">
+    <span class="tab-icon">🏪</span>Booths
+  </div>
+  <div class="tab" data-tab="overview">
+    <span class="tab-icon">🌐</span>Venue
+  </div>
+  <div class="tab" data-tab="our-booth">
+    <span class="tab-icon">🎯</span>Our Booth
+  </div>
+  <div class="tab" data-tab="export">
+    <span class="tab-icon">📊</span>Export
+  </div>
+</div>
+
+<!-- ====== Tab 1: Booth Observations ====== -->
+<div class="tab-panel active" id="panel-booths">
+  <div class="content">
+    <div class="recorder-bar">
+      <input type="text" id="recorderName" placeholder="Your name (fill in once)">
+    </div>
+
+    <div id="boothList"></div>
+
+    <div class="empty-state" id="boothEmpty">
+      <div class="icon">📋</div>
+      <p>No booth entries yet<br>Tap the button below to start</p>
+    </div>
+  </div>
+  <div class="bottom-bar">
+    <button class="btn btn-primary" onclick="openBoothForm()">＋ New Booth Observation</button>
+  </div>
+</div>
+
+<!-- ====== Tab 2: Venue Overview ====== -->
+<div class="tab-panel" id="panel-overview">
+  <div class="content">
+    <div class="card">
+      <div class="section-title">📍 Foot Traffic Distribution</div>
+      <div class="form-group">
+        <label class="form-label">Busiest areas</label>
+        <textarea id="ov-crowdedArea" placeholder="Which areas had the most foot traffic? During which time slots?"></textarea>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Dead zones / Low-traffic areas</label>
+        <textarea id="ov-deadZone" placeholder="Which areas had barely any visitors? Possible reasons?"></textarea>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="section-title">🏆 Top 3 Best Experiences</div>
+      <div class="form-group">
+        <label class="form-label">Best experience #1</label>
+        <textarea id="ov-top1" placeholder="Which booth/activation stood out? Why?"></textarea>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Best experience #2</label>
+        <textarea id="ov-top2" placeholder=""></textarea>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Best experience #3</label>
+        <textarea id="ov-top3" placeholder=""></textarea>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="section-title">⚠️ Top 3 Worst Experiences</div>
+      <div class="form-group">
+        <label class="form-label">Worst experience #1</label>
+        <textarea id="ov-worst1" placeholder="Which booth/activation was the worst? What went wrong?"></textarea>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Worst experience #2</label>
+        <textarea id="ov-worst2" placeholder=""></textarea>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Worst experience #3</label>
+        <textarea id="ov-worst3" placeholder=""></textarea>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="section-title">👥 Audience Profile</div>
+      <div class="form-group">
+        <label class="form-label">Audience characteristics</label>
+        <textarea id="ov-audience" placeholder="Age range, gender ratio, style, purpose of visit, etc."></textarea>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="section-title">🔄 Venue Flow & Layout</div>
+      <div class="form-group">
+        <label class="form-label">Flow design assessment</label>
+        <textarea id="ov-flow" placeholder="How did foot traffic flow? Any bottlenecks? Was signage from entrance to each zone clear?"></textarea>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="section-title">💡 Other Observations</div>
+      <div class="form-group">
+        <textarea id="ov-other" placeholder="Anything else worth noting"></textarea>
+      </div>
+    </div>
+  </div>
+  <div class="bottom-bar">
+    <button class="btn btn-primary" onclick="saveOverview()">💾 Save Venue Overview</button>
+  </div>
+</div>
+
+<!-- ====== Tab 3: Our Booth ====== -->
+<div class="tab-panel" id="panel-our-booth">
+  <div class="content">
+    <div id="ourBoothList"></div>
+
+    <div class="empty-state" id="ourBoothEmpty">
+      <div class="icon">🎯</div>
+      <p>Track our booth's daily performance<br>Tap the button below to start</p>
+    </div>
+  </div>
+  <div class="bottom-bar">
+    <button class="btn btn-primary" onclick="openOurBoothForm()">＋ New Daily Log</button>
+  </div>
+</div>
+
+<!-- ====== Tab 4: Summary & Export ====== -->
+<div class="tab-panel" id="panel-export">
+  <div class="content">
+    <div class="stats-grid" id="statsGrid">
+      <div class="stat-card">
+        <div class="stat-num" id="stat-booths">0</div>
+        <div class="stat-label">Booth Entries</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-num" id="stat-photos">0</div>
+        <div class="stat-label">Photos</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-num" id="stat-days">0</div>
+        <div class="stat-label">Daily Logs</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-num" id="stat-recorders">0</div>
+        <div class="stat-label">Contributors</div>
+      </div>
+    </div>
+
+    <div class="section-title">📊 Traffic Distribution Overview</div>
+    <div class="card" id="trafficSummary">
+      <p class="text-sm text-muted">Traffic distribution stats will appear once booth entries are added</p>
+    </div>
+
+    <div class="section-title">📁 Data Export</div>
+    <div class="card">
+      <p class="text-sm text-muted mb-12">Export all survey data as a JSON file for analysis and reporting</p>
+      <button class="btn btn-accent" onclick="exportData()">📥 Export All Data (JSON)</button>
+      <div class="mt-12">
+        <button class="btn btn-accent" onclick="exportCSV()" style="background: linear-gradient(135deg, #6C5CE7, #A29BFE);">📥 Export Booth Data (CSV)</button>
+      </div>
+    </div>
+
+    <div class="section-title">🔄 Data Management</div>
+    <div class="card">
+      <p class="text-sm text-muted mb-12">Import previously exported data, or clear everything to start fresh</p>
+      <div class="gap-8">
+        <button class="btn btn-outline btn-sm" onclick="importData()" style="flex:1">📤 Import Data</button>
+        <button class="btn btn-danger btn-sm" onclick="clearAllData()" style="flex:1">🗑️ Clear All</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ====== Booth Form Modal ====== -->
+<div class="modal-overlay" id="boothModal">
+  <div class="modal">
+    <div class="modal-handle"></div>
+    <h3 style="font-size:17px; font-weight:700; margin-bottom:16px;" id="boothModalTitle">📝 New Booth Observation</h3>
+
+    <div class="form-group">
+      <label class="form-label">Booth / Brand Name <span class="required">*</span></label>
+      <input type="text" id="bf-name" placeholder="e.g. PlayStation Zone">
+    </div>
+
+    <div class="form-group">
+      <label class="form-label">Location in Venue</label>
+      <input type="text" id="bf-area" placeholder="e.g. Hall A, right side of entrance">
+    </div>
+
+    <div class="form-group">
+      <label class="form-label">Foot Traffic Density</label>
+      <div class="rating-group">
+        <button class="rating-btn high" onclick="setRating(this,'bf-traffic','High')" data-field="bf-traffic">🔴 High</button>
+        <button class="rating-btn mid" onclick="setRating(this,'bf-traffic','Medium')" data-field="bf-traffic">🟡 Medium</button>
+        <button class="rating-btn low" onclick="setRating(this,'bf-traffic','Low')" data-field="bf-traffic">🟢 Low</button>
+      </div>
+    </div>
+
+    <div class="form-group">
+      <label class="form-label">Queue Observed?</label>
+      <div class="rating-group">
+        <button class="rating-btn" onclick="setRating(this,'bf-queue','Yes')" data-field="bf-queue">Yes</button>
+        <button class="rating-btn" onclick="setRating(this,'bf-queue','No')" data-field="bf-queue">No</button>
+      </div>
+    </div>
+
+    <div class="form-group">
+      <label class="form-label">Estimated Dwell Time</label>
+      <select id="bf-duration">
+        <option value="">Select</option>
+        <option value="<1 min">Less than 1 min (passing glance)</option>
+        <option value="1-3 min">1-3 min (quick look)</option>
+        <option value="3-5 min">3-5 min (moderate interest)</option>
+        <option value="5-10 min">5-10 min (engaged experience)</option>
+        <option value=">10 min">Over 10 min (deep engagement)</option>
+      </select>
+    </div>
+
+    <div class="form-group">
+      <label class="form-label">Key Attraction</label>
+      <textarea id="bf-attraction" placeholder="What drew people in? Interactive installations? Giveaways? Live performance? KOL?"></textarea>
+    </div>
+
+    <div class="form-group">
+      <label class="form-label">✅ Design Highlights (worth learning from)</label>
+      <textarea id="bf-highlights" placeholder="Traffic flow design, visual packaging, interaction mechanics, reward systems, etc."></textarea>
+    </div>
+
+    <div class="form-group">
+      <label class="form-label">⚠️ Pitfalls / Red Flags</label>
+      <textarea id="bf-pitfalls" placeholder="What was poorly done? What issues were observed?"></textarea>
+    </div>
+
+    <div class="form-group">
+      <label class="form-label">📸 On-Site Photos</label>
+      <div class="photo-area" id="bf-photos">
+        <div class="photo-add" onclick="addPhoto()">＋</div>
+      </div>
+      <input type="file" id="photoInput" accept="image/*" multiple style="display:none" onchange="handlePhotos(event)">
+    </div>
+
+    <div class="form-group">
+      <label class="form-label">💡 Key Takeaway for Us</label>
+      <textarea id="bf-insight" placeholder="One-liner: how can we apply this to our future events?"></textarea>
+    </div>
+
+    <div class="form-group">
+      <label class="form-label">Overall Rating</label>
+      <div class="rating-group">
+        <button class="rating-btn" onclick="setRating(this,'bf-score','1')" data-field="bf-score">1⭐</button>
+        <button class="rating-btn" onclick="setRating(this,'bf-score','2')" data-field="bf-score">2⭐</button>
+        <button class="rating-btn" onclick="setRating(this,'bf-score','3')" data-field="bf-score">3⭐</button>
+        <button class="rating-btn" onclick="setRating(this,'bf-score','4')" data-field="bf-score">4⭐</button>
+        <button class="rating-btn" onclick="setRating(this,'bf-score','5')" data-field="bf-score">5⭐</button>
+      </div>
+    </div>
+
+    <div class="gap-8 mt-12">
+      <button class="btn btn-outline" onclick="closeBoothForm()" style="flex:1">Cancel</button>
+      <button class="btn btn-primary" onclick="saveBooth()" style="flex:2">Save</button>
+    </div>
+  </div>
+</div>
+
+<!-- ====== Our Booth Form Modal ====== -->
+<div class="modal-overlay" id="ourBoothModal">
+  <div class="modal">
+    <div class="modal-handle"></div>
+    <h3 style="font-size:17px; font-weight:700; margin-bottom:16px;">🎯 Our Booth Daily Log</h3>
+
+    <div class="form-group">
+      <label class="form-label">Date <span class="required">*</span></label>
+      <input type="text" id="ob-date" placeholder="e.g. 4/17">
+    </div>
+
+    <div class="form-group">
+      <label class="form-label">Time Period</label>
+      <input type="text" id="ob-period" placeholder="e.g. Morning / Afternoon / Full day">
+    </div>
+
+    <div class="form-group">
+      <label class="form-label">Estimated Foot Traffic</label>
+      <input type="text" id="ob-traffic" placeholder="Approx. number of visitors to our booth">
+    </div>
+
+    <div class="form-group">
+      <label class="form-label">Top-Performing Content / Segment</label>
+      <textarea id="ob-hotContent" placeholder="What attracted the most attention? Which time slot was busiest?"></textarea>
+    </div>
+
+    <div class="form-group">
+      <label class="form-label">Visitor Interaction & Conversion</label>
+      <textarea id="ob-interaction" placeholder="How did the stop → engage → sign-up funnel feel?"></textarea>
+    </div>
+
+    <div class="form-group">
+      <label class="form-label">Positive Visitor Feedback</label>
+      <textarea id="ob-positive" placeholder="What positive comments did visitors share?"></textarea>
+    </div>
+
+    <div class="form-group">
+      <label class="form-label">Negative Visitor Feedback</label>
+      <textarea id="ob-negative" placeholder="Any complaints or suggestions from visitors?"></textarea>
+    </div>
+
+    <div class="form-group">
+      <label class="form-label">Issues & How They Were Resolved</label>
+      <textarea id="ob-issues" placeholder="What problems came up? How were they handled?"></textarea>
+    </div>
+
+    <div class="form-group">
+      <label class="form-label">📸 On-Site Photos</label>
+      <div class="photo-area" id="ob-photos">
+        <div class="photo-add" onclick="addOurPhoto()">＋</div>
+      </div>
+      <input type="file" id="ourPhotoInput" accept="image/*" multiple style="display:none" onchange="handleOurPhotos(event)">
+    </div>
+
+    <div class="gap-8 mt-12">
+      <button class="btn btn-outline" onclick="closeOurBoothForm()" style="flex:1">Cancel</button>
+      <button class="btn btn-primary" onclick="saveOurBooth()" style="flex:2">Save</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// ===== Data Store =====
+const KEYS = {
+  booths: 'insomnia_booths',
+  overview: 'insomnia_overview',
+  ourBooth: 'insomnia_our_booth',
+  recorder: 'insomnia_recorder'
+};
+
+function load(key) {
+  try { return JSON.parse(localStorage.getItem(key)) || []; }
+  catch { return []; }
+}
+function save(key, data) { localStorage.setItem(key, JSON.stringify(data)); }
+function loadObj(key) {
+  try { return JSON.parse(localStorage.getItem(key)) || {}; }
+  catch { return {}; }
+}
+
+// ===== Toast =====
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 2000);
+}
+
+// ===== Tabs =====
+document.querySelectorAll('.tab').forEach(tab => {
+  tab.addEventListener('click', () => {
+    document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+    document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+    tab.classList.add('active');
+    document.getElementById('panel-' + tab.dataset.tab).classList.add('active');
+    if (tab.dataset.tab === 'export') refreshExportStats();
+  });
+});
+
+// ===== Rating buttons =====
+const ratingValues = {};
+function setRating(btn, field, value) {
+  ratingValues[field] = value;
+  btn.parentElement.querySelectorAll('.rating-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+}
+
+// ===== Recorder =====
+const recorderInput = document.getElementById('recorderName');
+recorderInput.value = localStorage.getItem(KEYS.recorder) || '';
+recorderInput.addEventListener('change', () => {
+  localStorage.setItem(KEYS.recorder, recorderInput.value.trim());
+});
+
+// ===== Booth CRUD =====
+let editingBoothId = null;
+let currentPhotos = []; // base64 array
+
+function openBoothForm(id) {
+  editingBoothId = id || null;
+  currentPhotos = [];
+  ratingValues['bf-traffic'] = '';
+  ratingValues['bf-queue'] = '';
+  ratingValues['bf-score'] = '';
+
+  // Reset form
+  ['bf-name','bf-area','bf-duration','bf-attraction','bf-highlights','bf-pitfalls','bf-insight'].forEach(f => {
+    document.getElementById(f).value = '';
+  });
+  document.querySelectorAll('#boothModal .rating-btn').forEach(b => b.classList.remove('active'));
+
+  if (id) {
+    const booths = load(KEYS.booths);
+    const b = booths.find(x => x.id === id);
+    if (b) {
+      document.getElementById('bf-name').value = b.name || '';
+      document.getElementById('bf-area').value = b.area || '';
+      document.getElementById('bf-duration').value = b.duration || '';
+      document.getElementById('bf-attraction').value = b.attraction || '';
+      document.getElementById('bf-highlights').value = b.highlights || '';
+      document.getElementById('bf-pitfalls').value = b.pitfalls || '';
+      document.getElementById('bf-insight').value = b.insight || '';
+      currentPhotos = b.photos || [];
+
+      // Restore ratings
+      ['bf-traffic','bf-queue','bf-score'].forEach(field => {
+        const val = b[field.replace('bf-','')] || b[field === 'bf-traffic' ? 'traffic' : field === 'bf-queue' ? 'queue' : 'score'];
+        if (val) {
+          ratingValues[field] = val;
+          document.querySelectorAll(`[data-field="${field}"]`).forEach(btn => {
+            if (field === 'bf-score') {
+              if (btn.textContent.startsWith(val)) btn.classList.add('active');
+            } else {
+              if (btn.textContent.includes(val)) btn.classList.add('active');
+            }
+          });
+        }
+      });
+    }
+    document.getElementById('boothModalTitle').textContent = '✏️ Edit Booth Observation';
+  } else {
+    document.getElementById('boothModalTitle').textContent = '📝 New Booth Observation';
+  }
+
+  renderPhotoThumbs();
+  document.getElementById('boothModal').classList.add('show');
+}
+
+function closeBoothForm() {
+  document.getElementById('boothModal').classList.remove('show');
+  editingBoothId = null;
+}
+
+function saveBooth() {
+  const name = document.getElementById('bf-name').value.trim();
+  if (!name) { showToast('Please enter the booth name'); return; }
+
+  const booth = {
+    id: editingBoothId || Date.now().toString(),
+    name,
+    area: document.getElementById('bf-area').value.trim(),
+    traffic: ratingValues['bf-traffic'] || '',
+    queue: ratingValues['bf-queue'] || '',
+    duration: document.getElementById('bf-duration').value,
+    attraction: document.getElementById('bf-attraction').value.trim(),
+    highlights: document.getElementById('bf-highlights').value.trim(),
+    pitfalls: document.getElementById('bf-pitfalls').value.trim(),
+    photos: currentPhotos,
+    insight: document.getElementById('bf-insight').value.trim(),
+    score: ratingValues['bf-score'] || '',
+    recorder: recorderInput.value.trim(),
+    timestamp: new Date().toLocaleString('en-US')
+  };
+
+  const booths = load(KEYS.booths);
+  if (editingBoothId) {
+    const idx = booths.findIndex(x => x.id === editingBoothId);
+    if (idx >= 0) booths[idx] = booth;
+  } else {
+    booths.push(booth);
+  }
+  save(KEYS.booths, booths);
+  closeBoothForm();
+  renderBooths();
+  updateTotalCount();
+  showToast(editingBoothId ? 'Updated ✓' : 'Saved ✓');
+}
+
+function deleteBooth(id) {
+  if (!confirm('Are you sure you want to delete this entry?')) return;
+  let booths = load(KEYS.booths);
+  booths = booths.filter(x => x.id !== id);
+  save(KEYS.booths, booths);
+  renderBooths();
+  updateTotalCount();
+  showToast('Deleted');
+}
+
+function renderBooths() {
+  const booths = load(KEYS.booths);
+  const list = document.getElementById('boothList');
+  const empty = document.getElementById('boothEmpty');
+
+  if (booths.length === 0) {
+    list.innerHTML = '';
+    empty.style.display = 'block';
+    return;
+  }
+  empty.style.display = 'none';
+
+  list.innerHTML = booths.map(b => {
+    const dotClass = b.traffic === 'High' ? 'traffic-high' : b.traffic === 'Medium' ? 'traffic-mid' : b.traffic === 'Low' ? 'traffic-low' : '';
+    const photoCount = (b.photos || []).length;
+    return `
+      <div class="booth-item" onclick="openBoothForm('${b.id}')">
+        <div style="display:flex; align-items:center;">
+          ${dotClass ? `<div class="traffic-dot ${dotClass}"></div>` : ''}
+          <div class="booth-info">
+            <h4>${b.name} ${b.score ? '⭐'.repeat(parseInt(b.score)) : ''}</h4>
+            <p>${[b.area, b.traffic ? 'Traffic: '+b.traffic : '', photoCount ? '📸'+photoCount : '', b.recorder].filter(Boolean).join(' · ')}</p>
+          </div>
+        </div>
+        <div style="display:flex;align-items:center;gap:8px;">
+          <button class="btn btn-danger btn-sm" onclick="event.stopPropagation();deleteBooth('${b.id}')" style="padding:6px 10px;">🗑️</button>
+          <span class="arrow">›</span>
+        </div>
+      </div>
+    `;
+  }).join('');
+}
+
+// ===== Photos =====
+function addPhoto() { document.getElementById('photoInput').click(); }
+function handlePhotos(event) {
+  Array.from(event.target.files).forEach(file => {
+    const reader = new FileReader();
+    reader.onload = (e) => {
+      // Compress image
+      const img = new Image();
+      img.onload = () => {
+        const canvas = document.createElement('canvas');
+        const MAX = 800;
+        let w = img.width, h = img.height;
+        if (w > MAX || h > MAX) {
+          if (w > h) { h = h * MAX / w; w = MAX; }
+          else { w = w * MAX / h; h = MAX; }
+        }
+        canvas.width = w; canvas.height = h;
+        canvas.getContext('2d').drawImage(img, 0, 0, w, h);
+        currentPhotos.push(canvas.toDataURL('image/jpeg', 0.7));
+        renderPhotoThumbs();
+      };
+      img.src = e.target.result;
+    };
+    reader.readAsDataURL(file);
+  });
+  event.target.value = '';
+}
+
+function removePhoto(idx) {
+  currentPhotos.splice(idx, 1);
+  renderPhotoThumbs();
+}
+
+function renderPhotoThumbs() {
+  const area = document.getElementById('bf-photos');
+  area.innerHTML = currentPhotos.map((p, i) => `
+    <div class="photo-wrapper">
+      <img src="${p}" class="photo-thumb">
+      <button class="remove-photo" onclick="removePhoto(${i})">×</button>
+    </div>
+  `).join('') + '<div class="photo-add" onclick="addPhoto()">＋</div>';
+}
+
+// ===== Overview =====
+function saveOverview() {
+  const data = {};
+  ['ov-crowdedArea','ov-deadZone','ov-top1','ov-top2','ov-top3','ov-worst1','ov-worst2','ov-worst3','ov-audience','ov-flow','ov-other'].forEach(id => {
+    data[id] = document.getElementById(id).value.trim();
+  });
+  data.recorder = recorderInput.value.trim();
+  data.timestamp = new Date().toLocaleString('en-US');
+
+  // Merge with existing (support multi-person)
+  let overviews = load(KEYS.overview);
+  const existIdx = overviews.findIndex(o => o.recorder === data.recorder);
+  if (existIdx >= 0) overviews[existIdx] = data;
+  else overviews.push(data);
+  save(KEYS.overview, overviews);
+  showToast('Venue overview saved ✓');
+}
+
+function loadOverview() {
+  const recorder = recorderInput.value.trim();
+  const overviews = load(KEYS.overview);
+  const mine = overviews.find(o => o.recorder === recorder);
+  if (mine) {
+    Object.keys(mine).forEach(key => {
+      const el = document.getElementById(key);
+      if (el) el.value = mine[key];
+    });
+  }
+}
+
+// ===== Our Booth =====
+let currentOurPhotos = [];
+let editingOurBoothId = null;
+
+function openOurBoothForm(id) {
+  editingOurBoothId = id || null;
+  currentOurPhotos = [];
+  ['ob-date','ob-period','ob-traffic','ob-hotContent','ob-interaction','ob-positive','ob-negative','ob-issues'].forEach(f => {
+    document.getElementById(f).value = '';
+  });
+
+  if (id) {
+    const logs = load(KEYS.ourBooth);
+    const log = logs.find(x => x.id === id);
+    if (log) {
+      document.getElementById('ob-date').value = log.date || '';
+      document.getElementById('ob-period').value = log.period || '';
+      document.getElementById('ob-traffic').value = log.traffic || '';
+      document.getElementById('ob-hotContent').value = log.hotContent || '';
+      document.getElementById('ob-interaction').value = log.interaction || '';
+      document.getElementById('ob-positive').value = log.positive || '';
+      document.getElementById('ob-negative').value = log.negative || '';
+      document.getElementById('ob-issues').value = log.issues || '';
+      currentOurPhotos = log.photos || [];
+    }
+  }
+  renderOurPhotoThumbs();
+  document.getElementById('ourBoothModal').classList.add('show');
+}
+
+function closeOurBoothForm() {
+  document.getElementById('ourBoothModal').classList.remove('show');
+  editingOurBoothId = null;
+}
+
+function addOurPhoto() { document.getElementById('ourPhotoInput').click(); }
+function handleOurPhotos(event) {
+  Array.from(event.target.files).forEach(file => {
+    const reader = new FileReader();
+    reader.onload = (e) => {
+      const img = new Image();
+      img.onload = () => {
+        const canvas = document.createElement('canvas');
+        const MAX = 800;
+        let w = img.width, h = img.height;
+        if (w > MAX || h > MAX) {
+          if (w > h) { h = h * MAX / w; w = MAX; }
+          else { w = w * MAX / h; h = MAX; }
+        }
+        canvas.width = w; canvas.height = h;
+        canvas.getContext('2d').drawImage(img, 0, 0, w, h);
+        currentOurPhotos.push(canvas.toDataURL('image/jpeg', 0.7));
+        renderOurPhotoThumbs();
+      };
+      img.src = e.target.result;
+    };
+    reader.readAsDataURL(file);
+  });
+  event.target.value = '';
+}
+
+function removeOurPhoto(idx) {
+  currentOurPhotos.splice(idx, 1);
+  renderOurPhotoThumbs();
+}
+
+function renderOurPhotoThumbs() {
+  const area = document.getElementById('ob-photos');
+  area.innerHTML = currentOurPhotos.map((p, i) => `
+    <div class="photo-wrapper">
+      <img src="${p}" class="photo-thumb">
+      <button class="remove-photo" onclick="removeOurPhoto(${i})">×</button>
+    </div>
+  `).join('') + '<div class="photo-add" onclick="addOurPhoto()">＋</div>';
+}
+
+function saveOurBooth() {
+  const date = document.getElementById('ob-date').value.trim();
+  if (!date) { showToast('Please enter the date'); return; }
+
+  const log = {
+    id: editingOurBoothId || Date.now().toString(),
+    date,
+    period: document.getElementById('ob-period').value.trim(),
+    traffic: document.getElementById('ob-traffic').value.trim(),
+    hotContent: document.getElementById('ob-hotContent').value.trim(),
+    interaction: document.getElementById('ob-interaction').value.trim(),
+    positive: document.getElementById('ob-positive').value.trim(),
+    negative: document.getElementById('ob-negative').value.trim(),
+    issues: document.getElementById('ob-issues').value.trim(),
+    photos: currentOurPhotos,
+    recorder: recorderInput.value.trim(),
+    timestamp: new Date().toLocaleString('en-US')
+  };
+
+  const logs = load(KEYS.ourBooth);
+  if (editingOurBoothId) {
+    const idx = logs.findIndex(x => x.id === editingOurBoothId);
+    if (idx >= 0) logs[idx] = log;
+  } else {
+    logs.push(log);
+  }
+  save(KEYS.ourBooth, logs);
+  closeOurBoothForm();
+  renderOurBooths();
+  updateTotalCount();
+  showToast('Saved ✓');
+}
+
+function deleteOurBooth(id) {
+  if (!confirm('Are you sure you want to delete this entry?')) return;
+  let logs = load(KEYS.ourBooth);
+  logs = logs.filter(x => x.id !== id);
+  save(KEYS.ourBooth, logs);
+  renderOurBooths();
+  updateTotalCount();
+  showToast('Deleted');
+}
+
+function renderOurBooths() {
+  const logs = load(KEYS.ourBooth);
+  const list = document.getElementById('ourBoothList');
+  const empty = document.getElementById('ourBoothEmpty');
+
+  if (logs.length === 0) {
+    list.innerHTML = '';
+    empty.style.display = 'block';
+    return;
+  }
+  empty.style.display = 'none';
+
+  list.innerHTML = logs.map(l => `
+    <div class="booth-item" onclick="openOurBoothForm('${l.id}')">
+      <div class="booth-info">
+        <h4>📅 ${l.date} ${l.period || ''}</h4>
+        <p>${[l.traffic ? 'Traffic: '+l.traffic : '', l.recorder].filter(Boolean).join(' · ')}</p>
+      </div>
+      <div style="display:flex;align-items:center;gap:8px;">
+        <button class="btn btn-danger btn-sm" onclick="event.stopPropagation();deleteOurBooth('${l.id}')" style="padding:6px 10px;">🗑️</button>
+        <span class="arrow">›</span>
+      </div>
+    </div>
+  `).join('');
+}
+
+// ===== Export =====
+function refreshExportStats() {
+  const booths = load(KEYS.booths);
+  const ourBooth = load(KEYS.ourBooth);
+  const totalPhotos = booths.reduce((s, b) => s + (b.photos||[]).length, 0)
+    + ourBooth.reduce((s, b) => s + (b.photos||[]).length, 0);
+  const recorders = new Set([...booths.map(b=>b.recorder), ...ourBooth.map(b=>b.recorder)].filter(Boolean));
+
+  document.getElementById('stat-booths').textContent = booths.length;
+  document.getElementById('stat-photos').textContent = totalPhotos;
+  document.getElementById('stat-days').textContent = ourBooth.length;
+  document.getElementById('stat-recorders').textContent = recorders.size;
+
+  // Traffic summary
+  const trafficDiv = document.getElementById('trafficSummary');
+  if (booths.length > 0) {
+    const high = booths.filter(b => b.traffic === 'High').length;
+    const mid = booths.filter(b => b.traffic === 'Medium').length;
+    const low = booths.filter(b => b.traffic === 'Low').length;
+    const total = booths.length;
+    trafficDiv.innerHTML = `
+      <div class="score-row">
+        <span class="score-label">🔴 High</span>
+        <div class="score-bar"><div class="score-bar-fill" style="width:${total?high/total*100:0}%; background:linear-gradient(90deg,#FF6B6B,#EE5A24);"></div></div>
+        <span class="score-value">${high}</span>
+      </div>
+      <div class="score-row">
+        <span class="score-label">🟡 Med</span>
+        <div class="score-bar"><div class="score-bar-fill" style="width:${total?mid/total*100:0}%; background:linear-gradient(90deg,#FECA57,#F6B93B);"></div></div>
+        <span class="score-value">${mid}</span>
+      </div>
+      <div class="score-row">
+        <span class="score-label">🟢 Low</span>
+        <div class="score-bar"><div class="score-bar-fill" style="width:${total?low/total*100:0}%; background:linear-gradient(90deg,#00CEC9,#00B894);"></div></div>
+        <span class="score-value">${low}</span>
+      </div>
+    `;
+  }
+}
+
+function exportData() {
+  const data = {
+    exportTime: new Date().toLocaleString('en-US'),
+    booths: load(KEYS.booths),
+    overview: load(KEYS.overview),
+    ourBooth: load(KEYS.ourBooth)
+  };
+  const blob = new Blob([JSON.stringify(data, null, 2)], {type: 'application/json'});
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = `insomnia-survey-${new Date().toISOString().slice(0,10)}.json`;
+  a.click();
+  showToast('Export successful ✓');
+}
+
+function exportCSV() {
+  const booths = load(KEYS.booths);
+  if (booths.length === 0) { showToast('No booth data to export'); return; }
+
+  const headers = ['Booth Name','Location','Traffic Density','Queue','Dwell Time','Key Attraction','Design Highlights','Pitfalls','Takeaway','Rating','Recorder','Timestamp'];
+  const rows = booths.map(b => [
+    b.name, b.area, b.traffic, b.queue, b.duration,
+    b.attraction, b.highlights, b.pitfalls, b.insight, b.score,
+    b.recorder, b.timestamp
+  ].map(v => `"${(v||'').replace(/"/g,'""')}"`));
+
+  const BOM = '\uFEFF';
+  const csv = BOM + [headers.join(','), ...rows.map(r => r.join(','))].join('\n');
+  const blob = new Blob([csv], {type: 'text/csv;charset=utf-8'});
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = `insomnia-booths-${new Date().toISOString().slice(0,10)}.csv`;
+  a.click();
+  showToast('CSV export successful ✓');
+}
+
+function importData() {
+  const input = document.createElement('input');
+  input.type = 'file';
+  input.accept = '.json';
+  input.onchange = (e) => {
+    const file = e.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = (ev) => {
+      try {
+        const data = JSON.parse(ev.target.result);
+        if (data.booths) {
+          const existing = load(KEYS.booths);
+          const existIds = new Set(existing.map(b => b.id));
+          const newOnes = data.booths.filter(b => !existIds.has(b.id));
+          save(KEYS.booths, [...existing, ...newOnes]);
+        }
+        if (data.overview) {
+          const existing = load(KEYS.overview);
+          const merged = [...existing];
+          data.overview.forEach(o => {
+            const idx = merged.findIndex(x => x.recorder === o.recorder);
+            if (idx >= 0) merged[idx] = o; else merged.push(o);
+          });
+          save(KEYS.overview, merged);
+        }
+        if (data.ourBooth) {
+          const existing = load(KEYS.ourBooth);
+          const existIds = new Set(existing.map(b => b.id));
+          const newOnes = data.ourBooth.filter(b => !existIds.has(b.id));
+          save(KEYS.ourBooth, [...existing, ...newOnes]);
+        }
+        renderBooths();
+        renderOurBooths();
+        updateTotalCount();
+        showToast('Import successful ✓');
+      } catch { showToast('Invalid file format'); }
+    };
+    reader.readAsText(file);
+  };
+  input.click();
+}
+
+function clearAllData() {
+  if (!confirm('Are you sure you want to clear ALL data? This cannot be undone!')) return;
+  if (!confirm('Final confirmation: delete all survey data?')) return;
+  localStorage.removeItem(KEYS.booths);
+  localStorage.removeItem(KEYS.overview);
+  localStorage.removeItem(KEYS.ourBooth);
+  renderBooths();
+  renderOurBooths();
+  updateTotalCount();
+  // Clear overview form
+  ['ov-crowdedArea','ov-deadZone','ov-top1','ov-top2','ov-top3','ov-worst1','ov-worst2','ov-worst3','ov-audience','ov-flow','ov-other'].forEach(id => {
+    document.getElementById(id).value = '';
+  });
+  showToast('All data cleared');
+}
+
+// ===== Total count badge =====
+function updateTotalCount() {
+  const total = load(KEYS.booths).length + load(KEYS.ourBooth).length;
+  document.getElementById('totalCount').textContent = total + ' entries';
+}
+
+// ===== Init =====
+renderBooths();
+renderOurBooths();
+updateTotalCount();
+loadOverview();
+
+// Tab overview load on switch
+document.querySelector('[data-tab="overview"]').addEventListener('click', loadOverview);
+</script>
+</body>
+</html>
